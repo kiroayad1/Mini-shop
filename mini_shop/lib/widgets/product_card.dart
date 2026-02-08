@@ -11,7 +11,6 @@ class ProductCard extends StatelessWidget {
   const ProductCard({super.key, required this.product});
 
   String _formatPrice(double price) {
-    // Format price with comma separators and EGP suffix
     final priceInt = price.toInt();
     final formatted = priceInt.toString().replaceAllMapped(
       RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
@@ -28,11 +27,7 @@ class ProductCard extends StatelessWidget {
         errorBuilder: (context, error, stackTrace) {
           return Container(
             color: AppColors.productsBg,
-            child: const Icon(
-              Icons.image_not_supported,
-              size: 50,
-              color: AppColors.muted,
-            ),
+            child: const Icon(Icons.image_not_supported, size: 40, color: AppColors.muted),
           );
         },
       );
@@ -43,23 +38,7 @@ class ProductCard extends StatelessWidget {
         errorBuilder: (context, error, stackTrace) {
           return Container(
             color: AppColors.productsBg,
-            child: const Icon(
-              Icons.image_not_supported,
-              size: 50,
-              color: AppColors.muted,
-            ),
-          );
-        },
-        loadingBuilder: (context, child, loadingProgress) {
-          if (loadingProgress == null) return child;
-          return Container(
-            color: AppColors.productsBg,
-            child: const Center(
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: AppColors.main,
-              ),
-            ),
+            child: const Icon(Icons.image_not_supported, size: 40, color: AppColors.muted),
           );
         },
       );
@@ -73,12 +52,13 @@ class ProductCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Product Image
-          ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-            child: AspectRatio(
-              aspectRatio: 1,
+          // Product Image - flexible height
+          Expanded(
+            flex: 5,
+            child: ClipRRect(
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
               child: Container(
+                width: double.infinity,
                 color: AppColors.productsBg,
                 child: _buildImage(),
               ),
@@ -87,45 +67,51 @@ class ProductCard extends StatelessWidget {
           
           // Product Details
           Expanded(
+            flex: 4,
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   // Product Name
                   Text(
                     product.name,
-                    style: AppStyles.productName,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.mainText,
+                      height: 1.2,
+                    ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                   
                   const SizedBox(height: 4),
                   
-                  // Rating with reviews count
+                  // Rating
                   Row(
                     children: [
-                      const Icon(
-                        Icons.star,
-                        size: 14,
-                        color: AppColors.rating,
-                      ),
-                      const SizedBox(width: 4),
+                      const Icon(Icons.star, size: 12, color: AppColors.rating),
+                      const SizedBox(width: 3),
                       Text(
-                        product.rating.toString(),
-                        style: AppStyles.mutedText,
+                        '${product.rating}',
+                        style: TextStyle(fontSize: 11, color: AppColors.muted),
                       ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '(132 reviews)',
-                        style: AppStyles.mutedText,
+                      const SizedBox(width: 3),
+                      Flexible(
+                        child: Text(
+                          '(132 reviews)',
+                          style: TextStyle(fontSize: 11, color: AppColors.muted),
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
                   ),
                   
                   const Spacer(),
                   
-                  // Price and Add/Quantity Button Row
+                  // Price and Button Row
                   Consumer<CartProvider>(
                     builder: (context, cart, child) {
                       final cartItem = cart.getCartItem(product.id);
@@ -134,110 +120,101 @@ class ProductCard extends StatelessWidget {
                       return Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Expanded(
+                          Flexible(
                             child: Text(
                               _formatPrice(product.price),
-                              style: AppStyles.priceSmall,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.main,
+                              ),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           if (isInCart)
-                            // Show quantity controls when in cart
-                            Container(
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: AppColors.main, width: 1.5),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  // Minus button
-                                  GestureDetector(
-                                    onTap: () {
-                                      cart.decrementQuantity(product.id);
-                                    },
-                                    child: Container(
-                                      width: 24,
-                                      height: 24,
-                                      decoration: const BoxDecoration(
-                                        color: AppColors.main,
-                                        borderRadius: BorderRadius.only(
-                                          topLeft: Radius.circular(14),
-                                          bottomLeft: Radius.circular(14),
-                                        ),
-                                      ),
-                                      child: const Icon(
-                                        Icons.remove,
-                                        color: Colors.white,
-                                        size: 14,
-                                      ),
-                                    ),
-                                  ),
-                                  // Quantity
-                                  Container(
-                                    width: 24,
-                                    alignment: Alignment.center,
-                                    child: Text(
-                                      '${cartItem.quantity}',
-                                      style: AppStyles.bodyText.copyWith(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ),
-                                  // Plus button
-                                  GestureDetector(
-                                    onTap: () {
-                                      cart.incrementQuantity(product.id);
-                                    },
-                                    child: Container(
-                                      width: 24,
-                                      height: 24,
-                                      decoration: const BoxDecoration(
-                                        color: AppColors.main,
-                                        borderRadius: BorderRadius.only(
-                                          topRight: Radius.circular(14),
-                                          bottomRight: Radius.circular(14),
-                                        ),
-                                      ),
-                                      child: const Icon(
-                                        Icons.add,
-                                        color: Colors.white,
-                                        size: 14,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            )
+                            _buildQuantityControls(cart, cartItem)
                           else
-                            // Show add to cart button when not in cart
-                            GestureDetector(
-                              onTap: () {
-                                cart.addItem(product);
-                                _showAddToCartDialog(context, product);
-                              },
-                              child: Container(
-                                width: 32,
-                                height: 32,
-                                decoration: BoxDecoration(
-                                  border: Border.all(color: AppColors.main, width: 1.5),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: const Icon(
-                                  Icons.shopping_bag_outlined,
-                                  color: AppColors.main,
-                                  size: 18,
-                                ),
-                              ),
-                            ),
+                            _buildAddButton(cart),
                         ],
                       );
                     },
                   ),
                 ],
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAddButton(CartProvider cart) {
+    return Builder(
+      builder: (context) => GestureDetector(
+        onTap: () {
+          cart.addItem(product);
+          _showAddToCartDialog(context, product);
+        },
+        child: Container(
+          width: 28,
+          height: 28,
+          decoration: BoxDecoration(
+            border: Border.all(color: AppColors.main, width: 1.5),
+            borderRadius: BorderRadius.circular(7),
+          ),
+          child: const Icon(Icons.shopping_bag_outlined, color: AppColors.main, size: 16),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuantityControls(CartProvider cart, cartItem) {
+    return Container(
+      height: 24,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.main, width: 1.5),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          GestureDetector(
+            onTap: () => cart.decrementQuantity(product.id),
+            child: Container(
+              width: 22,
+              height: 22,
+              decoration: const BoxDecoration(
+                color: AppColors.main,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(10),
+                  bottomLeft: Radius.circular(10),
+                ),
+              ),
+              child: const Icon(Icons.remove, color: Colors.white, size: 12),
+            ),
+          ),
+          Container(
+            width: 20,
+            alignment: Alignment.center,
+            child: Text(
+              '${cartItem.quantity}',
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.main),
+            ),
+          ),
+          GestureDetector(
+            onTap: () => cart.incrementQuantity(product.id),
+            child: Container(
+              width: 22,
+              height: 22,
+              decoration: const BoxDecoration(
+                color: AppColors.main,
+                borderRadius: BorderRadius.only(
+                  topRight: Radius.circular(10),
+                  bottomRight: Radius.circular(10),
+                ),
+              ),
+              child: const Icon(Icons.add, color: Colors.white, size: 12),
             ),
           ),
         ],
@@ -259,37 +236,21 @@ class ProductCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    product.name,
-                    style: AppStyles.productName.copyWith(fontSize: 16),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
+            Text(
+              product.name,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.mainText),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 8),
             Row(
               children: [
-                const Text(
-                  'Added to cart',
-                  style: AppStyles.mutedText,
-                ),
+                Text('Added to cart', style: TextStyle(fontSize: 14, color: AppColors.muted)),
                 const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.all(2),
-                  decoration: const BoxDecoration(
-                    color: AppColors.green,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.check,
-                    color: Colors.white,
-                    size: 14,
-                  ),
+                  decoration: const BoxDecoration(color: AppColors.green, shape: BoxShape.circle),
+                  child: const Icon(Icons.check, color: Colors.white, size: 14),
                 ),
               ],
             ),
@@ -300,21 +261,14 @@ class ProductCard extends StatelessWidget {
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.main,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
-                  ),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                  elevation: 0,
                 ),
                 onPressed: () {
                   Navigator.pop(context);
                   Navigator.pushNamed(context, '/cart');
                 },
-                child: const Text(
-                  'View Cart',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                child: const Text('View Cart', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
               ),
             ),
             const SizedBox(height: 12),
@@ -324,20 +278,10 @@ class ProductCard extends StatelessWidget {
               child: OutlinedButton(
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: AppColors.main, width: 1.5),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
-                  ),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                 ),
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                child: const Text(
-                  'Continue Shopping',
-                  style: TextStyle(
-                    color: AppColors.main,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Continue Shopping', style: TextStyle(color: AppColors.main, fontWeight: FontWeight.w600)),
               ),
             ),
           ],
